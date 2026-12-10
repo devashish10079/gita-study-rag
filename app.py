@@ -2,13 +2,25 @@
 import argparse
 import base64
 import json
+from functools import lru_cache
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-from rag import DEMO, answer, pdf_passages
+from rag import DEMO, answer, bundled_passages, pdf_passages
 
+BUNDLED_PDF = Path(__file__).with_name("bhagavad-gita-edwin-arnold.pdf")
 MAX_PDF = 8 * 1024 * 1024
 MAX_BODY = 4 * ((MAX_PDF + 2) // 3) + 8192
+
+
+@lru_cache(maxsize=1)
+def default_source():
+    try:
+        return bundled_passages(BUNDLED_PDF), None
+    except ImportError:
+        return DEMO, "Showing sample notes. Install requirements.txt to search the bundled edition."
+    except FileNotFoundError:
+        return DEMO, "Showing sample notes because the bundled PDF is missing."
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -24,6 +36,12 @@ class Handler(BaseHTTPRequestHandler):
         self.send_content(status, json.dumps(value).encode(), "application/json")
 
     def do_GET(self):
+        if self.path == "/bhagavad-gita-edwin-arnold.pdf":
+            if not BUNDLED_PDF.is_file():
+                self.send_error(404)
+                return
+            self.send_content(200, BUNDLED_PDF.read_bytes(), "application/pdf")
+            return
         if self.path != "/":
             self.send_error(404)
             return
@@ -54,8 +72,10 @@ class Handler(BaseHTTPRequestHandler):
             self.send_json(400, {"error": "Enter a question of 1–500 characters and choose a PDF up to 8 MB."})
             return
 
-        passages = DEMO
-        if data is not None:
+        source_notice = None
+        if data is None:
+            passages, source_notice = default_source()
+        else:
             try:
                 passages = pdf_passages(data)
             except ImportError:
@@ -68,7 +88,10 @@ class Handler(BaseHTTPRequestHandler):
                 self.send_json(422, {"error": "This PDF could not be read. Try a different text PDF."})
                 return
 
-        self.send_json(200, answer(question, passages, payload.get("generate") is True))
+        result = answer(question, passages, payload.get("generate") is True)
+        if source_notice:
+            result["source_notice"] = source_notice
+        self.send_json(200, result)
 
 
 if __name__ == "__main__":

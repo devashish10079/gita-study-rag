@@ -61,16 +61,37 @@ def pdf_passages(data):
         raise ValueError("Choose a PDF without password protection.")
     if len(reader.pages) > 400:
         raise ValueError("Choose a PDF of 400 pages or fewer.")
-    passages = []
-    for page_number, page in enumerate(reader.pages, 1):
-        words = (page.extract_text() or "").split()
-        for start in range(0, len(words), 150):
-            passages.append(Passage(f"Uploaded PDF · page {page_number}", " ".join(words[start:start + 180])))
-            if start + 180 >= len(words):
-                break
+    pages = (page.extract_text() or "" for page in reader.pages)
+    passages = list(page_passages(pages, "Uploaded PDF"))
     if not passages:
         raise ValueError("This PDF has no selectable text. Use a text PDF or run OCR first.")
     return passages
+
+
+def bundled_passages(path):
+    """Index the poem while retaining the edition's original PDF page numbers."""
+    from pypdf import PdfReader
+
+    reader = PdfReader(path)
+    pages = []
+    for number in range(3, 61):
+        lines = (reader.pages[number - 1].extract_text() or "").splitlines()[2:]
+        text = "\n".join(lines)
+        if number == 3:
+            text = "CHAPTER I" + text.split("\n CHAPTER I\n", 1)[1]
+        if number == 60:
+            text = text.split("HERE ENDS, WITH CHAPTER XVIII.", 1)[0]
+        pages.append(text)
+    return tuple(page_passages(pages, "Bhagavad Gita · Edwin Arnold", first_page=3))
+
+
+def page_passages(pages, source, first_page=1):
+    for page_number, text in enumerate(pages, first_page):
+        words = text.split()
+        for start in range(0, len(words), 150):
+            yield Passage(f"{source} · page {page_number}", " ".join(words[start:start + 180]))
+            if start + 180 >= len(words):
+                break
 
 
 def generate(question, passages):

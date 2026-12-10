@@ -31,15 +31,15 @@
 <main>
   <header>
     <h1>Gita Study</h1>
-    <p>Explore the Bhagavad Gita through cited passages from the sample notes or your own PDF.</p>
+    <p>Search all 18 chapters in Edwin Arnold’s English translation or upload your own PDF. <a href="/bhagavad-gita-edwin-arnold.pdf">Read the bundled PDF</a>.</p>
   </header>
   <form id="study">
     <label for="question">Your question</label>
-    <textarea id="question" required maxlength="500" rows="3" placeholder="What does the Gita say about success and failure?"></textarea>
+    <textarea id="question" required maxlength="500" rows="3" placeholder="What does Krishna say about the fruits of work?"></textarea>
     <div class="examples">
-      <button type="button">What is equanimity?</button>
-      <button type="button">How do I steady a restless mind?</button>
-      <button type="button">Explain verse 2.47</button>
+      <button type="button">What are the fruits of work?</button>
+      <button type="button">How can I restrain the restless mind?</button>
+      <button type="button">What does Krishna say about devotion?</button>
     </div>
     <div class="options">
       <label>Source PDF (optional, up to 8 MB)<input id="pdf" type="file" accept=".pdf,application/pdf"></label>
@@ -94,6 +94,7 @@
       result.replaceChildren();
       append(result, 'h2', data.mode === 'Ollama' ? 'Cited answer' : 'Passage lookup');
       append(result, 'p', data.answer);
+      if (data.source_notice) append(result, 'p', data.source_notice);
       if (data.notice) append(result, 'p', data.notice);
       data.sources.forEach((source, index) => {
         const detail = append(result, 'details', '');
