@@ -1,6 +1,6 @@
 # Gita Study RAG
 
-Ask a question about the Bhagavad Gita and inspect the passages behind the answer. The app includes [Edwin Arnold’s English translation](bhagavad-gita-edwin-arnold.pdf), *The Song Celestial*, and searches all 18 chapters by default. The bundled PDF reproduces [Project Gutenberg eBook #2388](https://www.gutenberg.org/ebooks/2388), which Gutenberg lists as public domain in the United States. Citations use the PDF viewer's page numbers.
+Ask a question about the Bhagavad Gita and inspect the passages behind the answer. The app includes [Edwin Arnold’s English translation](gita.pdf), *The Song Celestial*, and searches all 18 chapters by default. The bundled PDF reproduces [Project Gutenberg eBook #2388](https://www.gutenberg.org/ebooks/2388), which Gutenberg lists as public domain in the United States. Citations use the PDF viewer's page numbers.
 
 ## Run locally
 

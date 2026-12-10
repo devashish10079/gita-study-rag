@@ -8,7 +8,7 @@ from pathlib import Path
 
 from rag import DEMO, answer, bundled_passages, pdf_passages
 
-BUNDLED_PDF = Path(__file__).with_name("bhagavad-gita-edwin-arnold.pdf")
+BUNDLED_PDF = Path(__file__).with_name("gita.pdf")
 MAX_PDF = 8 * 1024 * 1024
 MAX_BODY = 4 * ((MAX_PDF + 2) // 3) + 8192
 
@@ -36,7 +36,7 @@ class Handler(BaseHTTPRequestHandler):
         self.send_content(status, json.dumps(value).encode(), "application/json")
 
     def do_GET(self):
-        if self.path == "/bhagavad-gita-edwin-arnold.pdf":
+        if self.path == "/gita.pdf":
             if not BUNDLED_PDF.is_file():
                 self.send_error(404)
                 return
